@@ -2,9 +2,10 @@
   "schemaVersion": 1,
   "id": "analytics-omarchy",
   "name": "Analytics",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "author": "Liran",
-  "description": "CPU and RAM analytics widget for the Omarchy bar",
+  "description": "CPU and RAM usage in the Omarchy bar, tinted by load, with one-click btop.",
+  "license": "MIT",
   "kinds": ["bar-widget"],
   "entryPoints": { "barWidget": "Widget.qml" },
   "barWidget": {

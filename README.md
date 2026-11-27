@@ -1,54 +1,81 @@
-# analytics-omarchy
+# Analytics
 
-A system-monitor widget for the [Omarchy](https://omarchy.org) shell bar.
+CPU and RAM usage for the [Omarchy](https://omarchy.org) Quattro bar.
 
-Shows CPU usage (percentage) and RAM usage (used GB) side by side, each colored
-green → yellow → red as load climbs. Optionally follows the active Omarchy
-theme instead. The whole widget is one click target — clicking it opens
-[btop](https://github.com/aristocratos/btop).
+![Preview](preview.png)
 
-![Preview](Analytics-omarchy-demo.GIF)
+Two readings sit side by side in the bar: CPU usage as a percentage and RAM
+usage in GB. Each value is tinted by load, either following the active theme or
+using a green → yellow → red ramp. The whole widget is one click target that
+opens [btop](https://github.com/aristocratos/btop).
 
-## Configuration
-
-Coloring is on by default. Turn it off (plain bar-text color):
-
-```bash
-omarchy bar set analytics-omarchy colored false
-```
-
-Or set `"colored": false` in the widget's entry in `~/.config/omarchy/shell.json`.
-
-### Color mode
-
-Two modes are available via the `colorMode` setting:
-
-- `theme` (default) — follows the active Omarchy theme: bar-text color when
-  idle, the theme accent from 60%, and the theme urgent color from 85%.
-  Updates live on `omarchy theme set`.
-- `heat` — the classic green → yellow → red ramp.
-
-```bash
-omarchy bar set analytics-omarchy colorMode theme
-omarchy bar set analytics-omarchy colorMode heat
-```
-
-The font always follows the bar's theme font.
+![Demo](Analytics-omarchy-demo.GIF)
 
 ## Install
 
+Requires Omarchy Quattro (the `omarchy plugin` command and the Quattro shell).
+
 ```bash
-omarchy plugin add https://github.com/liran-shternberg/analytics-omarchy.git --enable
+omarchy plugin add https://github.com/Liran-shternberg/analytics-omarchy.git --enable
 ```
 
-Or develop locally:
+## Manage
 
 ```bash
-ln -s ~/Projects/analytics-omarchy ~/.config/omarchy/plugins/analytics-omarchy
-omarchy-shell shell rescanPlugins
+omarchy plugin list                        # confirm it is enabled
+omarchy plugin disable analytics-omarchy
 omarchy plugin enable analytics-omarchy
-omarchy bar move analytics-omarchy --section right
+omarchy plugin update analytics-omarchy    # pull a newer version
 ```
+
+Move it on the bar:
+
+```bash
+omarchy bar move analytics-omarchy --section right
+omarchy bar set analytics-omarchy colorMode theme
+```
+
+## Configuration
+
+| Option      | Values            | Default | Meaning                                   |
+| ----------- | ----------------- | ------- | ----------------------------------------- |
+| `colored`   | `true` / `false`  | `true`  | Tint the readings, or use plain bar text. |
+| `colorMode` | `theme` / `heat`  | `theme` | Which palette colors the readings.        |
+
+```bash
+omarchy bar set analytics-omarchy colored false
+omarchy bar set analytics-omarchy colorMode heat
+```
+
+- `theme` — bar text when idle, the theme accent from 60 %, the theme urgent
+  color from 85 %. Follows `omarchy theme set` live.
+- `heat` — the classic green → yellow → red load ramp.
+
+The font always follows the bar's theme font.
+
+## Requirements
+
+- Omarchy Quattro.
+- `btop` for the click target (`omarchy pkg add btop`).
+- `omarchy-system-stats`, which ships with Omarchy — the widget reads CPU and
+  memory from it every 3 seconds.
+
+## Troubleshooting
+
+Check the plugin is discovered and enabled:
+
+```bash
+omarchy plugin list | grep analytics
+omarchy plugin validate ~/.config/omarchy/plugins/analytics-omarchy
+```
+
+If the readings are empty, the stats helper is not returning data:
+
+```bash
+omarchy-system-stats          # expect "cpu  12%" and "memory  9.0GB / 31GB"
+```
+
+If clicking does nothing, `btop` is missing from `PATH`.
 
 ## Uninstall
 
@@ -56,14 +83,13 @@ omarchy bar move analytics-omarchy --section right
 omarchy plugin remove analytics-omarchy
 ```
 
-## Requirements
-
-- `btop` (opened on click)
-
 ## How it works
 
-- Polls `omarchy-system-stats` (ships with Omarchy) every 3 seconds.
-- CPU percentage is used directly; RAM percentage is derived from the reported
-  used/total values.
-- Both values are tinted through the same `usageColor()` ramp — either the heat
-  gradient (hue 0.33 → 0.0) or theme colors, depending on `colorMode`.
+- Polls `omarchy-system-stats` every 3 seconds.
+- Uses the reported CPU percentage directly and derives RAM percentage from the
+  reported used/total pair.
+- Tints both values through one `usageColor()` ramp, chosen by `colorMode`.
+
+## License
+
+MIT — see [LICENSE](LICENSE).
